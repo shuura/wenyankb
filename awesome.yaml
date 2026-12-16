@@ -2,7 +2,7 @@ schemaVersion: 2
 app:
   name: 文言备课典籍库
   description: 纯静态前端（浏览器本地读取数据包与原书影印图，零后端数据存储）
-  subdomain: wykb
+  subdomain: xykb
 services:
   web:
     kind: web
