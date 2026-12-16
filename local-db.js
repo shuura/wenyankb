@@ -108,11 +108,11 @@
       for await (const [name, entry] of handle.entries()) {
         if (entry.kind === "file") {
           const lower = name.toLowerCase();
-          if (lower === "cache_index.db" || lower === ".cache_index.db") {
+          if (depth === 0 && (lower === "cache_index.db" || lower === ".cache_index.db")) {
             dbFile = await entry.getFile();
-          } else if (lower.endsWith(".png") && LESSON_ID_RE.test(name)) {
+          } else if (depth === 1 && handle.name === "课页图" && lower.endsWith(".png") && LESSON_ID_RE.test(name)) {
             nextPngs.set(name, entry);
-          } else if (lower.endsWith(".json") && handle.name === "reports") {
+          } else if (depth === 1 && handle.name === "reports" && lower.endsWith(".json")) {
             try {
               const f = await entry.getFile();
               const parsed = JSON.parse(await f.text());
@@ -121,7 +121,7 @@
               }
             } catch (_) {}
           }
-        } else if (entry.kind === "directory" && depth < 2) {
+        } else if (entry.kind === "directory" && depth === 0) {
           if (name === "课页图" || name === "reports" || name === "web" || name === "T0底本") {
             await scanDir(entry, depth + 1);
           }
@@ -136,11 +136,17 @@
 
     const buf = new Uint8Array(await dbFile.arrayBuffer());
     const SQL = await initSql();
-    if (db) {
-      try { db.close(); } catch (_) {}
+    let nextDb;
+    try {
+      nextDb = new SQL.Database(buf);
+      nextDb.exec("SELECT COUNT(*) FROM docs");
+    } catch (err) {
+      try { if (nextDb) nextDb.close(); } catch (_) {}
+      throw new Error(`新数据库校验失败，请重新选择数据包：${err.message || err}`);
     }
+    if (db) { try { db.close(); } catch (_) {} }
     revokeOldBlobs();
-    db = new SQL.Database(buf);
+    db = nextDb;
     pngMap = nextPngs;
     folderReports = nextReports;
     currentDirName = dirHandle.name || "本地数据包";
@@ -160,11 +166,12 @@
       const name = file.name;
       const lower = name.toLowerCase();
       const rel = (file.webkitRelativePath || name).replace(/\\/g, "/");
-      if (lower === "cache_index.db" || lower === ".cache_index.db") {
+      const parts = rel.split("/");
+      if (parts.length === 2 && (lower === "cache_index.db" || lower === ".cache_index.db")) {
         dbFile = file;
-      } else if (lower.endsWith(".png") && LESSON_ID_RE.test(name) && !rel.includes("_work_")) {
+      } else if (parts.length === 3 && parts[1] === "课页图" && lower.endsWith(".png") && LESSON_ID_RE.test(name) && !rel.includes("_work_")) {
         nextPngs.set(name, file);
-      } else if (lower.endsWith(".json") && rel.includes("/reports/")) {
+      } else if (parts.length === 3 && parts[1] === "reports" && lower.endsWith(".json")) {
         try {
           const parsed = JSON.parse(await file.text());
           if (parsed && typeof parsed === "object") nextReports.push(parsed);
@@ -178,11 +185,17 @@
 
     const buf = new Uint8Array(await dbFile.arrayBuffer());
     const SQL = await initSql();
-    if (db) {
-      try { db.close(); } catch (_) {}
+    let nextDb;
+    try {
+      nextDb = new SQL.Database(buf);
+      nextDb.exec("SELECT COUNT(*) FROM docs");
+    } catch (err) {
+      try { if (nextDb) nextDb.close(); } catch (_) {}
+      throw new Error(`新数据库校验失败，请重新选择数据包：${err.message || err}`);
     }
+    if (db) { try { db.close(); } catch (_) {} }
     revokeOldBlobs();
-    db = new SQL.Database(buf);
+    db = nextDb;
     pngMap = nextPngs;
     folderReports = nextReports;
     currentDirName = "本地数据包";
