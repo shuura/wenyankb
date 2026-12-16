@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文言备课典籍库</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="page-frame">
+    <!-- 笺头 -->
+    <header class="masthead">
+      <div class="brand" id="brandHome" role="button" tabindex="0" title="返回检索首页">
+        <div class="seal-chop" aria-hidden="true"><span>文言</span><span>典库</span></div>
+        <div class="brand-text">
+          <h1>文言备课典籍库</h1>
+          <p class="brand-sub">统编教材 · 古汉语字典 · 古汉通论 · 讲义校对</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主导航">
+        <button class="nav-tab active" data-view="search">检索</button>
+        <button class="nav-tab" data-view="browse">书目</button>
+        <button class="nav-tab" data-view="compare">讲义校对</button>
+        <button class="nav-tab" data-view="reports">逐字稿</button>
+        <span class="nav-sep" aria-hidden="true">｜</span>
+        <button class="nav-action" id="btnReload" title="切换或重新选择本地数据包文件夹">换数据包</button>
+      </nav>
+    </header>
+
+    <!-- 馆藏统计细栏 -->
+    <div class="colophon-bar" id="statsBar">
+      <span>正在读取馆藏目录…</span>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main-wrap">
+      <!-- 视图一：检索 -->
+      <section class="view active" id="view-search">
+        <div class="search-sheet">
+          <div class="search-row">
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="输入篇名、字词或原句，如：爱莲说、蕃、不蔓不枝、判断句…"
+              autocomplete="off"
+            />
+            <button id="btnSearch" class="btn-ink">检 索</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">信源</span>
+              <label class="chip-check"><input type="checkbox" name="tier" value="T0" checked /><span>T0 权威</span></label>
+              <label class="chip-check"><input type="checkbox" name="tier" value="T1" checked /><span>T1 讲义</span></label>
+              <label class="chip-check"><input type="checkbox" name="tier" value="T2-PENDING" /><span>待核靶子</span></label>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">典籍</span>
+              <label class="chip-check"><input type="checkbox" name="group" value="教材" checked /><span>统编教材</span></label>
+              <label class="chip-check"><input type="checkbox" name="group" value="文选" checked /><span>文选</span></label>
+              <label class="chip-check"><input type="checkbox" name="group" value="古汉语字典" checked /><span>古汉语字典</span></label>
+              <label class="chip-check"><input type="checkbox" name="group" value="王力通论" checked /><span>王力通论</span></label>
+              <label class="chip-check"><input type="checkbox" name="group" value="讲义" checked /><span>L1–L3 讲义</span></label>
+              <label class="chip-check"><input type="checkbox" name="group" value="待核" /><span>待核靶子</span></label>
+            </div>
+          </div>
+
+          <div class="quick-hints">
+            <span class="hint-label">试检：</span>
+            <button class="hint-link" data-q="爱莲说">爱莲说</button>
+            <button class="hint-link" data-q="蕃">蕃</button>
+            <button class="hint-link" data-q="谓">谓</button>
+            <button class="hint-link" data-q="不蔓不枝">不蔓不枝</button>
+            <button class="hint-link" data-q="取消句子的獨立性">取消句子的獨立性</button>
+            <button class="hint-link" data-q="出淤泥而不染">出淤泥而不染</button>
+          </div>
+        </div>
+
+        <div id="searchStatus" class="section-meta"></div>
+        <div id="searchResults" class="result-list"></div>
+
+        <!-- 首页空态引导笺 -->
+        <div id="searchWelcome" class="welcome-note">
+          <div class="welcome-cols">
+            <div class="welcome-item">
+              <h3>信源分级 · 有据可查</h3>
+              <p>凡 <strong>T0</strong> 标识者（统编教材、古汉语字典、王力《古代汉语》通论）为教学结论基准；<strong>T1</strong> 讲义为审校对象，默认已排除待核靶子。</p>
+            </div>
+            <div class="welcome-item">
+              <h3>逐字检索 · 杜绝臆测</h3>
+              <p>支持逐字检索及词头、异名查找。正文与注释中<strong>点击汉字</strong>，可在右侧字笺查字义。</p>
+            </div>
+            <div class="welcome-item">
+              <h3>讲义校对 · 备课即用</h3>
+              <p>切换至「讲义校对」，可将 L1–L3 讲义与对应统编教材并排核校原文、注音与词义，一眼辨明课内基准与课外缺口。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图二：书目 -->
+      <section class="view" id="view-browse">
+        <div class="browse-layout">
+          <aside class="shelf-sidebar" id="shelfSidebar">
+            <div class="shelf-block">
+              <div class="shelf-heading">典籍部类</div>
+              <button class="shelf-btn active" data-group="教材">统编教材 <span class="cnt" id="cnt-教材"></span></button>
+              <button class="shelf-btn" data-group="文选">文选 <span class="cnt" id="cnt-文选"></span></button>
+              <button class="shelf-btn" data-group="讲义">L1–L3 讲义 <span class="cnt" id="cnt-讲义"></span></button>
+              <button class="shelf-btn" data-group="王力通论">王力《古代汉语》通论 <span class="cnt" id="cnt-王力通论"></span></button>
+              <button class="shelf-btn" data-group="古汉语字典">古汉语字典 <span class="cnt" id="cnt-古汉语字典"></span></button>
+              <button class="shelf-btn" data-group="待核">高频待核 50 <span class="cnt" id="cnt-待核"></span></button>
+            </div>
+            <div class="shelf-block" id="volumeFilterBlock">
+              <div class="shelf-heading">分册筛选</div>
+              <div id="volumeList" class="volume-list"></div>
+            </div>
+          </aside>
+
+          <div class="shelf-main">
+            <div class="shelf-toolbar">
+              <h2 id="browseTitle">统编教材</h2>
+              <input type="text" id="browseFilterInput" class="mini-input" placeholder="筛篇名或单字…" />
+            </div>
+            <div id="browseList" class="catalog-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图三：讲义校对 -->
+      <section class="view" id="view-compare">
+        <div class="compare-toolbar">
+          <div class="compare-controls">
+            <input type="text" id="compareSearchInput" class="mini-input compare-search-input" placeholder="检索讲义篇名或课号…" autocomplete="off" />
+            <select id="compareFilter" class="select-ink">
+              <option value="matched">仅看已配对 T0 底本</option>
+              <option value="all">全部 L1–L3 讲义</option>
+              <option value="unmatched">仅看无 T0 底本（课外拓展）</option>
+            </select>
+            <select id="compareSelect" class="select-ink select-wide"></select>
+          </div>
+          <span class="compare-tip">提示：点击两栏原文或注释中的汉字，可在右侧查字义</span>
+        </div>
+
+        <div class="compare-grid">
+          <article class="letter-sheet compare-pane" id="compareLeft">
+            <div class="pane-placeholder">请从上方选择一篇讲义开始对账。</div>
+          </article>
+          <article class="letter-sheet compare-pane" id="compareRight">
+            <div class="pane-placeholder">此处将自动并排呈现对应的 T0 教材或古籍底本。</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 视图四：逐字稿（Agent 推送的逐字稿 / 审校笺 / 备课笺） -->
+      <section class="view" id="view-reports">
+        <div class="compare-toolbar">
+          <div class="compare-controls">
+            <strong style="font-size:16px;letter-spacing:0.08em">逐字稿 · 历史记录</strong>
+            <select id="reportKindFilter" class="select-ink">
+              <option value="all">全部类型</option>
+              <option value="逐字稿">逐字稿</option>
+              <option value="审校笺">审校笺</option>
+              <option value="备课笺">备课笺</option>
+            </select>
+            <span class="muted" style="font-size:12.5px;font-family:var(--font-sans)">Agent 写稿、备课或审校后推送至此，点开自动与知识库底本双栏校对</span>
+          </div>
+          <button id="btnRefreshReports" class="btn-ghost">刷新列表</button>
+        </div>
+        <div id="reportsList" class="result-list"></div>
+      </section>
+
+      <!-- 视图五：单篇笺纸阅读 & 文笺双栏对账 -->
+      <section class="view" id="view-reader">
+        <div class="reader-bar">
+          <button id="btnBack" class="btn-ghost">← 返回</button>
+          <div class="reader-actions" id="readerActions"></div>
+        </div>
+        <article class="letter-sheet reader-sheet" id="readerSheet"></article>
+
+        <div class="report-split-grid" id="reportSplit" style="display:none">
+          <article class="letter-sheet report-left-pane" id="reportLeftSheet"></article>
+          <aside class="letter-sheet report-right-pane" id="reportRightPane">
+            <div class="ref-pane-head">
+              <div class="ref-pane-title-row">
+                <span class="ref-pane-label">典籍底本对照</span>
+                <div class="ref-tabs" id="refTabs"></div>
+              </div>
+              <div class="ref-subbar" id="refSubbar"></div>
+            </div>
+            <div class="ref-pane-body" id="refPaneBody"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 右侧字笺抽屉（点字查典） -->
+  <aside class="dict-drawer" id="dictDrawer" aria-hidden="true" inert>
+    <div class="dict-drawer-head">
+      <div class="dict-head-left">
+        <span class="tag tag-t0-dict">T0 字典</span>
+        <strong id="dictCharTitle">字笺</strong>
+      </div>
+      <button id="btnCloseDict" class="btn-close" title="关闭字笺">×</button>
+    </div>
+    <div class="dict-drawer-body" id="dictDrawerBody">
+      <p class="muted">点击正文中的汉字查字义。</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./vendor/sql-wasm.js"></script>
+  <script src="./local-db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
