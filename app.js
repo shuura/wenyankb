@@ -416,7 +416,7 @@
         `<span>索引时间 ${escHtml((data.meta && data.meta.built_at) || "")}</span>`,
       ].join("");
 
-      ["教材", "文选", "讲义", "王力通论", "古汉语字典", "待核"].forEach((k) => {
+      ["教材", "文选", "讲义", "王力通论", "古汉语字典"].forEach((k) => {
         const el = $(`#cnt-${k}`);
         if (el) el.textContent = Number(g[k] || 0);
       });
@@ -1187,18 +1187,6 @@
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter") doSearch();
   });
-
-  // 信源 T2-PENDING 与 典籍 待核 联动，避免勾了待核信源却被分组过滤掉
-  const tierT2 = $('input[name="tier"][value="T2-PENDING"]');
-  const groupT2 = $('input[name="group"][value="待核"]');
-  if (tierT2 && groupT2) {
-    tierT2.addEventListener("change", () => {
-      groupT2.checked = tierT2.checked;
-    });
-    groupT2.addEventListener("change", () => {
-      if (groupT2.checked && !tierT2.checked) tierT2.checked = true;
-    });
-  }
 
   $$('input[name="tier"], input[name="group"]').forEach((cb) => {
     cb.addEventListener("change", () => {
